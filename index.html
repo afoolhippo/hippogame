@@ -2,38 +2,36 @@
 <html lang="ja">
 <head>
   <meta charset="UTF-8">
-
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-
   <title>a fool hippo GAME</title>
-
   <link rel="stylesheet" href="style.css">
 </head>
 
 <body>
 
   <div id="titleScreen" class="screen">
-    <img src="assets/title.png" id="titleImage">
+    <img src="assets/title.png" id="titleImage" alt="title">
   </div>
 
   <div id="gameScreen" class="screen hidden">
 
-    <canvas id="gameCanvas"></canvas>
-
-    <div id="dialogBox" class="hidden"></div>
+    <div id="gameArea">
+      <canvas id="gameCanvas"></canvas>
+      <div id="dialogBox"></div>
+    </div>
 
     <div id="controls">
 
       <div id="dpad">
         <button class="dpad-btn up" data-key="ArrowUp">↑</button>
         <button class="dpad-btn left" data-key="ArrowLeft">←</button>
-        <button class="dpad-btn down" data-key="ArrowDown">↓</button>
         <button class="dpad-btn right" data-key="ArrowRight">→</button>
+        <button class="dpad-btn down" data-key="ArrowDown">↓</button>
       </div>
 
       <div id="actionButtons">
-        <button id="talkBtn" class="ab-btn">A<br><span>話す</span></button>
-        <button id="stopBtn" class="ab-btn">B<br><span>BGM</span></button>
+        <button id="talkBtn" class="action-btn">話す</button>
+        <button id="stopBtn" class="action-btn">音停止</button>
       </div>
 
     </div>
@@ -41,6 +39,5 @@
   </div>
 
   <script src="game.js"></script>
-
 </body>
 </html>

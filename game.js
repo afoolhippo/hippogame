@@ -50,7 +50,7 @@ let encounterIntroTimer = 0;
 let encounterFlash = 0;
 let treasureOpenTimer = 0;
 let footCooldown = 0;
-let frame = 0;
+let messageTimer = 0;
 
 // ===== 画像 =====
 const load = src => {
@@ -176,7 +176,10 @@ const caveExit = {
 
 // ===== リサイズ =====
 function resize(){
-  const scale = Math.min(innerWidth / BASE_W, innerHeight / BASE_H);
+  const reservedH = 210;
+  const usableH = Math.max(320, innerHeight - reservedH);
+  const scale = Math.min(innerWidth / BASE_W, usableH / BASE_H);
+
   canvas.width = BASE_W;
   canvas.height = BASE_H;
   canvas.style.width = BASE_W * scale + "px";
@@ -184,6 +187,38 @@ function resize(){
 }
 addEventListener("resize", resize);
 resize();
+
+// ===== メッセージ =====
+function showMessage(text, duration = 180, isHtml = false){
+  talking = true;
+  messageTimer = duration;
+
+  if (isHtml) {
+    dialogBox.innerHTML = text;
+  } else {
+    dialogBox.textContent = text;
+  }
+}
+
+function closeDialog(){
+  talking = false;
+  messageTimer = 0;
+  dialogBox.textContent = "";
+  talkBtn.textContent = "話す";
+}
+
+function updateMessage(){
+  if (gameMode === "clear") return;
+  if (gameMode === "treasureOpen") return;
+
+  if (messageTimer > 0) {
+    messageTimer--;
+
+    if (messageTimer <= 0) {
+      closeDialog();
+    }
+  }
+}
 
 // ===== 入力 =====
 document.addEventListener("keydown", e => {
@@ -254,7 +289,7 @@ function startEncounterIntro(){
   closeDialog();
   stopAllMusic();
 
-  encounterIntroTimer = 90; // 約1.5秒
+  encounterIntroTimer = 90;
   encounterFlash = 0;
 }
 
@@ -393,10 +428,7 @@ function loseBattle(){
   player.y = nurarihyonEnemy.y + SIZE + 30;
   clampPlayer();
 
-  talking = true;
-  dialogBox.textContent = "逃げられた……もう一度挑戦しよう！";
-  dialogBox.classList.remove("hidden");
-  talkBtn.textContent = "とじる";
+  showMessage("逃げられた……もう一度挑戦しよう！", 180);
 }
 
 function updateBattleMessage(){
@@ -440,18 +472,9 @@ talkBtn.onpointerdown = e => {
 
   if (gameMode !== "map") return;
 
-  if (talking) {
-    closeDialog();
-    return;
-  }
-
   if (currentMap === "cave" && isHit(player, treasure)) {
-    talking = true;
-
     if (!hasKey) {
-      dialogBox.textContent = "カギがかかっている……どこかにカギを持つ者がいるようだ。";
-      dialogBox.classList.remove("hidden");
-      talkBtn.textContent = "とじる";
+      showMessage("カギがかかっている……どこかにカギを持つ者がいるようだ。", 220);
       return;
     }
 
@@ -463,8 +486,7 @@ talkBtn.onpointerdown = e => {
     gameMode = "treasureOpen";
     treasureOpenTimer = 180;
 
-    dialogBox.textContent = "カチャ……宝箱が開いた！";
-    dialogBox.classList.remove("hidden");
+    showMessage("カチャ……宝箱が開いた！", 9999);
     talkBtn.textContent = "・・・";
     return;
   }
@@ -474,15 +496,8 @@ talkBtn.onpointerdown = e => {
     const dy = (player.y + SIZE / 2) - (n.y + SIZE / 2);
 
     if (Math.sqrt(dx * dx + dy * dy) < 40) {
-      talking = true;
-
-      if (nurarihyonDefeated && n.afterText) {
-        dialogBox.textContent = n.afterText;
-      } else {
-        dialogBox.textContent = n.text;
-      }
-
-      dialogBox.classList.remove("hidden");
+      const text = (nurarihyonDefeated && n.afterText) ? n.afterText : n.text;
+      showMessage(text, 220);
 
       stopAllMusic();
 
@@ -491,17 +506,10 @@ talkBtn.onpointerdown = e => {
         n.music.play().catch(() => {});
       }
 
-      talkBtn.textContent = "とじる";
       return;
     }
   }
 };
-
-function closeDialog(){
-  talking = false;
-  dialogBox.classList.add("hidden");
-  talkBtn.textContent = "話す";
-}
 
 // ===== 宝箱開封 =====
 function updateTreasureOpen(){
@@ -510,14 +518,15 @@ function updateTreasureOpen(){
   if (treasureOpenTimer <= 0) {
     gameMode = "clear";
 
-    dialogBox.innerHTML =
+    showMessage(
       "ゲームクリア！<br>" +
       "a fool hippo 全曲視聴サイトへ<br>" +
       "パスワード：bakanakaba<br>" +
       "制作：a fool hippo<br>" +
-      "画面をタップしてサイトへ";
-
-    dialogBox.classList.remove("hidden");
+      "画面をタップしてサイトへ",
+      9999,
+      true
+    );
 
     talkBtn.textContent = "サイトへ";
     stopBtn.textContent = "もう一度";
@@ -572,7 +581,6 @@ function clampPlayer(){
 // ===== ぬらりひょん接触 =====
 function checkNurarihyonEncounter(){
   if (gameMode !== "map") return;
-  if (talking) return;
   if (currentMap !== "field") return;
   if (nurarihyonDefeated) return;
 
@@ -602,9 +610,9 @@ function draw(){
     ctx.drawImage(n.img, n.x, n.y, SIZE, SIZE);
   });
 
-if (currentMap === "cave") {
-  ctx.drawImage(takarabakoImg, treasure.x, treasure.y, SIZE, SIZE);
-}
+  if (currentMap === "cave") {
+    ctx.drawImage(takarabakoImg, treasure.x, treasure.y, SIZE, SIZE);
+  }
 
   ctx.drawImage(hippo, player.x, player.y, SIZE, SIZE);
 }
@@ -729,7 +737,8 @@ function splitText(text, count){
 
 // ===== ループ =====
 function loop(){
-  frame++;
+  updateMessage();
+
   if (footCooldown > 0) footCooldown--;
 
   if (gameMode === "startFade") {
@@ -740,7 +749,7 @@ function loop(){
   else if (gameMode === "map") {
     let moved = false;
 
-    if (!talking && key) {
+    if (key) {
       if (key === "ArrowUp") {
         player.y -= 2;
         moved = true;

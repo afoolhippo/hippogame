@@ -44,6 +44,16 @@ body {
   user-select: none;
 }
 
+#gameScreen {
+  box-sizing: border-box;
+  padding-top: 6px;
+}
+
+#gameArea {
+  width: min(336px, 96vw);
+  margin: 0 auto;
+}
+
 /* canvas */
 canvas {
   display: block;
@@ -54,23 +64,23 @@ canvas {
   touch-action: none;
   -webkit-user-select: none;
   user-select: none;
+  box-sizing: border-box;
 }
 
-/* 会話欄 */
+/* 常設メッセージ帯 */
 #dialogBox {
-  position: fixed;
-  left: 50%;
-  bottom: calc(155px + env(safe-area-inset-bottom));
-  transform: translateX(-50%);
-  width: 90%;
-  max-width: 320px;
-  padding: 10px;
+  width: min(320px, 92vw);
+  min-height: 74px;
+  margin: 6px auto 0;
+  padding: 8px 10px;
   background: #0f380f;
   color: #9bbc0f;
   border: 2px solid #306230;
   box-sizing: border-box;
-  z-index: 10;
-  line-height: 1.5;
+  line-height: 1.45;
+  font-size: 14px;
+  text-align: left;
+  white-space: normal;
 }
 
 /* 操作全体 */
@@ -80,7 +90,7 @@ canvas {
   bottom: calc(12px + env(safe-area-inset-bottom));
   transform: translateX(-50%);
   width: min(360px, 96vw);
-  height: 130px;
+  height: 132px;
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -99,8 +109,8 @@ canvas {
 
 .dpad-btn {
   position: absolute;
-  width: 44px;
-  height: 44px;
+  width: 42px;
+  height: 42px;
   font-size: 18px;
   background: #0f380f;
   color: #9bbc0f;
@@ -113,38 +123,38 @@ canvas {
 }
 
 .dpad-btn.up {
-  left: 43px;
+  left: 44px;
   top: 0;
 }
 
 .dpad-btn.left {
   left: 0;
-  top: 43px;
-}
-
-.dpad-btn.down {
-  left: 43px;
-  top: 43px;
+  top: 44px;
 }
 
 .dpad-btn.right {
-  left: 86px;
-  top: 43px;
+  left: 88px;
+  top: 44px;
 }
 
-/* A/Bボタン */
+.dpad-btn.down {
+  left: 44px;
+  top: 88px;
+}
+
+/* アクションボタン */
 #actionButtons {
   width: 145px;
-  height: 110px;
+  height: 112px;
   position: relative;
 }
 
-.ab-btn {
+.action-btn {
   position: absolute;
-  width: 62px;
-  height: 62px;
+  width: 66px;
+  height: 66px;
   border-radius: 50%;
-  font-size: 18px;
+  font-size: 14px;
   line-height: 1.1;
   background: #0f380f;
   color: #9bbc0f;
@@ -156,13 +166,9 @@ canvas {
   -webkit-tap-highlight-color: transparent;
 }
 
-.ab-btn span {
-  font-size: 10px;
-}
-
 #talkBtn {
   right: 0;
-  top: 10px;
+  top: 8px;
 }
 
 #stopBtn {
@@ -176,6 +182,16 @@ button:active {
 
 /* 小さい画面対応 */
 @media (max-height: 620px) {
+  #titleScreen {
+    padding-top: 40px;
+  }
+
+  #dialogBox {
+    min-height: 64px;
+    font-size: 13px;
+    line-height: 1.35;
+  }
+
   #controls {
     height: 118px;
   }
@@ -186,41 +202,47 @@ button:active {
   }
 
   .dpad-btn {
-    width: 40px;
-    height: 40px;
+    width: 38px;
+    height: 38px;
     font-size: 16px;
   }
 
   .dpad-btn.up {
-    left: 39px;
+    left: 40px;
   }
 
   .dpad-btn.left {
-    top: 39px;
-  }
-
-  .dpad-btn.down {
-    left: 39px;
-    top: 39px;
+    top: 40px;
   }
 
   .dpad-btn.right {
-    left: 78px;
-    top: 39px;
+    left: 80px;
+    top: 40px;
   }
 
-  .ab-btn {
-    width: 56px;
-    height: 56px;
-    font-size: 16px;
+  .dpad-btn.down {
+    left: 40px;
+    top: 80px;
   }
 
-  #dialogBox {
-    bottom: calc(142px + env(safe-area-inset-bottom));
+  .action-btn {
+    width: 58px;
+    height: 58px;
+    font-size: 13px;
   }
 }
 
 @media (max-height: 540px) {
+  #gameScreen {
+    padding-top: 2px;
+  }
+
+  #dialogBox {
+    min-height: 54px;
+    padding: 6px 8px;
+    font-size: 12px;
+  }
+
   #controls {
     height: 104px;
     padding: 0 8px;
@@ -232,44 +254,36 @@ button:active {
   }
 
   .dpad-btn {
-    width: 35px;
-    height: 35px;
+    width: 34px;
+    height: 34px;
     font-size: 14px;
   }
 
   .dpad-btn.up {
-    left: 34px;
+    left: 35px;
   }
 
   .dpad-btn.left {
-    top: 34px;
-  }
-
-  .dpad-btn.down {
-    left: 34px;
-    top: 34px;
+    top: 35px;
   }
 
   .dpad-btn.right {
-    left: 68px;
-    top: 34px;
+    left: 70px;
+    top: 35px;
+  }
+
+  .dpad-btn.down {
+    left: 35px;
+    top: 70px;
   }
 
   #actionButtons {
     width: 125px;
   }
 
-  .ab-btn {
+  .action-btn {
     width: 50px;
     height: 50px;
-    font-size: 15px;
-  }
-
-  .ab-btn span {
-    font-size: 9px;
-  }
-
-  #dialogBox {
-    bottom: calc(126px + env(safe-area-inset-bottom));
+    font-size: 12px;
   }
 }
