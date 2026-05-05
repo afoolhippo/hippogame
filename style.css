@@ -13,16 +13,24 @@ body {
   -webkit-text-size-adjust: 100%;
 }
 
+/* ===== hidden対策（最優先） ===== */
 .hidden {
-  display: none;
+  display: none !important;
 }
 
+#titleScreen.hidden,
+#gameScreen.hidden {
+  display: none !important;
+}
+
+/* ===== 画面 ===== */
 .screen {
   width: 100vw;
   height: 100dvh;
   overflow: hidden;
 }
 
+/* ===== タイトル ===== */
 #titleScreen {
   display: flex;
   flex-direction: column;
@@ -37,7 +45,7 @@ body {
   user-select: none;
 }
 
-/* canvas */
+/* ===== canvas ===== */
 canvas {
   display: block;
   margin: 0 auto;
@@ -49,7 +57,7 @@ canvas {
   user-select: none;
 }
 
-/* 会話 */
+/* ===== 会話欄 ===== */
 #dialogBox {
   position: fixed;
   left: 50%;
@@ -66,7 +74,7 @@ canvas {
   line-height: 1.5;
 }
 
-/* 操作 */
+/* ===== 操作 ===== */
 #controls {
   position: fixed;
   bottom: calc(10px + env(safe-area-inset-bottom));
@@ -85,6 +93,7 @@ canvas {
   gap: 5px;
 }
 
+/* ===== ボタン ===== */
 button {
   width: 60px;
   height: 60px;
@@ -103,6 +112,7 @@ button:active {
   transform: scale(0.96);
 }
 
+/* ===== 小さい画面対応 ===== */
 @media (max-height: 620px) {
   button {
     width: 52px;
