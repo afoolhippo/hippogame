@@ -13,7 +13,6 @@ body {
   -webkit-text-size-adjust: 100%;
 }
 
-/* ===== hidden対策（最優先） ===== */
 .hidden {
   display: none !important;
 }
@@ -23,19 +22,19 @@ body {
   display: none !important;
 }
 
-/* ===== 画面 ===== */
 .screen {
   width: 100vw;
   height: 100dvh;
   overflow: hidden;
 }
 
-/* ===== タイトル ===== */
 #titleScreen {
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
+  justify-content: flex-start;
+  padding-top: 60px;
+  box-sizing: border-box;
 }
 
 #titleImage {
@@ -45,7 +44,7 @@ body {
   user-select: none;
 }
 
-/* ===== canvas ===== */
+/* canvas */
 canvas {
   display: block;
   margin: 0 auto;
@@ -57,11 +56,11 @@ canvas {
   user-select: none;
 }
 
-/* ===== 会話欄 ===== */
+/* 会話欄 */
 #dialogBox {
   position: fixed;
   left: 50%;
-  bottom: calc(225px + env(safe-area-inset-bottom));
+  bottom: calc(155px + env(safe-area-inset-bottom));
   transform: translateX(-50%);
   width: 90%;
   max-width: 320px;
@@ -74,73 +73,203 @@ canvas {
   line-height: 1.5;
 }
 
-/* ===== 操作 ===== */
+/* 操作全体 */
 #controls {
   position: fixed;
-  bottom: calc(10px + env(safe-area-inset-bottom));
   left: 50%;
+  bottom: calc(12px + env(safe-area-inset-bottom));
   transform: translateX(-50%);
+  width: min(360px, 96vw);
+  height: 130px;
   display: flex;
-  flex-direction: column;
+  justify-content: space-between;
   align-items: center;
-  gap: 5px;
   z-index: 5;
   touch-action: manipulation;
+  box-sizing: border-box;
+  padding: 0 12px;
 }
 
-.row {
-  display: flex;
-  gap: 5px;
+/* 十字キー */
+#dpad {
+  position: relative;
+  width: 130px;
+  height: 130px;
 }
 
-/* ===== ボタン ===== */
-button {
-  width: 60px;
-  height: 60px;
-  font-size: 16px;
+.dpad-btn {
+  position: absolute;
+  width: 44px;
+  height: 44px;
+  font-size: 18px;
   background: #0f380f;
   color: #9bbc0f;
   border: 2px solid #306230;
+  font-family: monospace;
   touch-action: manipulation;
   -webkit-user-select: none;
   user-select: none;
   -webkit-tap-highlight-color: transparent;
+}
+
+.dpad-btn.up {
+  left: 43px;
+  top: 0;
+}
+
+.dpad-btn.left {
+  left: 0;
+  top: 43px;
+}
+
+.dpad-btn.down {
+  left: 43px;
+  top: 43px;
+}
+
+.dpad-btn.right {
+  left: 86px;
+  top: 43px;
+}
+
+/* A/Bボタン */
+#actionButtons {
+  width: 145px;
+  height: 110px;
+  position: relative;
+}
+
+.ab-btn {
+  position: absolute;
+  width: 62px;
+  height: 62px;
+  border-radius: 50%;
+  font-size: 18px;
+  line-height: 1.1;
+  background: #0f380f;
+  color: #9bbc0f;
+  border: 2px solid #306230;
   font-family: monospace;
+  touch-action: manipulation;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.ab-btn span {
+  font-size: 10px;
+}
+
+#talkBtn {
+  right: 0;
+  top: 10px;
+}
+
+#stopBtn {
+  left: 0;
+  top: 38px;
 }
 
 button:active {
   transform: scale(0.96);
 }
 
-/* ===== 小さい画面対応 ===== */
+/* 小さい画面対応 */
 @media (max-height: 620px) {
-  button {
-    width: 52px;
-    height: 52px;
-    font-size: 14px;
+  #controls {
+    height: 118px;
+  }
+
+  #dpad {
+    width: 118px;
+    height: 118px;
+  }
+
+  .dpad-btn {
+    width: 40px;
+    height: 40px;
+    font-size: 16px;
+  }
+
+  .dpad-btn.up {
+    left: 39px;
+  }
+
+  .dpad-btn.left {
+    top: 39px;
+  }
+
+  .dpad-btn.down {
+    left: 39px;
+    top: 39px;
+  }
+
+  .dpad-btn.right {
+    left: 78px;
+    top: 39px;
+  }
+
+  .ab-btn {
+    width: 56px;
+    height: 56px;
+    font-size: 16px;
   }
 
   #dialogBox {
-    bottom: calc(195px + env(safe-area-inset-bottom));
+    bottom: calc(142px + env(safe-area-inset-bottom));
   }
 }
 
 @media (max-height: 540px) {
-  button {
-    width: 46px;
-    height: 46px;
-    font-size: 13px;
-  }
-
   #controls {
-    gap: 3px;
+    height: 104px;
+    padding: 0 8px;
   }
 
-  .row {
-    gap: 3px;
+  #dpad {
+    width: 104px;
+    height: 104px;
+  }
+
+  .dpad-btn {
+    width: 35px;
+    height: 35px;
+    font-size: 14px;
+  }
+
+  .dpad-btn.up {
+    left: 34px;
+  }
+
+  .dpad-btn.left {
+    top: 34px;
+  }
+
+  .dpad-btn.down {
+    left: 34px;
+    top: 34px;
+  }
+
+  .dpad-btn.right {
+    left: 68px;
+    top: 34px;
+  }
+
+  #actionButtons {
+    width: 125px;
+  }
+
+  .ab-btn {
+    width: 50px;
+    height: 50px;
+    font-size: 15px;
+  }
+
+  .ab-btn span {
+    font-size: 9px;
   }
 
   #dialogBox {
-    bottom: calc(170px + env(safe-area-inset-bottom));
+    bottom: calc(126px + env(safe-area-inset-bottom));
   }
 }

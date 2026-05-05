@@ -3,7 +3,6 @@
 <head>
   <meta charset="UTF-8">
 
-  <!-- ★ iPhoneズーム防止 -->
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 
   <title>a fool hippo GAME</title>
@@ -13,40 +12,34 @@
 
 <body>
 
-  <!-- ===== タイトル画面 ===== -->
   <div id="titleScreen" class="screen">
     <img src="assets/title.png" id="titleImage">
   </div>
 
-  <!-- ===== ゲーム画面 ===== -->
   <div id="gameScreen" class="screen hidden">
 
-    <!-- canvas -->
     <canvas id="gameCanvas"></canvas>
 
-    <!-- 会話欄 -->
     <div id="dialogBox" class="hidden"></div>
 
-    <!-- 操作ボタン -->
     <div id="controls">
-      <div class="row">
-        <button data-key="ArrowUp">↑</button>
-      </div>
-      <div class="row">
-        <button data-key="ArrowLeft">←</button>
-        <button data-key="ArrowDown">↓</button>
-        <button data-key="ArrowRight">→</button>
+
+      <div id="dpad">
+        <button class="dpad-btn up" data-key="ArrowUp">↑</button>
+        <button class="dpad-btn left" data-key="ArrowLeft">←</button>
+        <button class="dpad-btn down" data-key="ArrowDown">↓</button>
+        <button class="dpad-btn right" data-key="ArrowRight">→</button>
       </div>
 
-      <div class="row">
-        <button id="talkBtn">話す</button>
-        <button id="stopBtn">BGM停止</button>
+      <div id="actionButtons">
+        <button id="talkBtn" class="ab-btn">A<br><span>話す</span></button>
+        <button id="stopBtn" class="ab-btn">B<br><span>BGM</span></button>
       </div>
+
     </div>
 
   </div>
 
-  <!-- JS -->
   <script src="game.js"></script>
 
 </body>
