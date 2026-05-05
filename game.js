@@ -1,3 +1,12 @@
+// ===== iPhone誤操作対策 =====
+document.addEventListener("gesturestart", e => {
+  e.preventDefault();
+});
+
+document.addEventListener("dblclick", e => {
+  e.preventDefault();
+}, { passive: false });
+
 // ===== 基本 =====
 const canvas = document.getElementById("gameCanvas");
 const ctx = canvas.getContext("2d");
@@ -19,7 +28,6 @@ let mapChangeCooldown = 0;
 let justEnteredCave = 0;
 let canExitCave = false;
 
-// ===== カギ・ぬらりひょん =====
 let hasKey = false;
 let nurarihyonDefeated = false;
 
@@ -39,8 +47,10 @@ let fadeAlpha = 0;
 let isFading = false;
 
 let encounterIntroTimer = 0;
+let encounterFlash = 0;
 let treasureOpenTimer = 0;
 let footCooldown = 0;
+let frame = 0;
 
 // ===== 画像 =====
 const load = src => {
@@ -184,11 +194,18 @@ document.addEventListener("keydown", e => {
 document.addEventListener("keyup", () => key = null);
 
 document.querySelectorAll("[data-key]").forEach(b => {
-  b.onpointerdown = () => {
+  b.onpointerdown = e => {
+    e.preventDefault();
     if (gameMode !== "map") return;
     key = b.dataset.key;
   };
-  b.onpointerup = () => key = null;
+
+  b.onpointerup = e => {
+    e.preventDefault();
+    key = null;
+  };
+
+  b.onpointercancel = () => key = null;
 });
 
 // ===== 音停止 =====
@@ -213,6 +230,7 @@ function playFootstep(){
   if (footCooldown > 0) return;
 
   seFoot.currentTime = 0;
+  seFoot.playbackRate = 0.9 + Math.random() * 0.2;
   seFoot.play().catch(() => {});
 
   footCooldown = 18;
@@ -236,12 +254,16 @@ function startEncounterIntro(){
   closeDialog();
   stopAllMusic();
 
-  // 約1.5秒
-  encounterIntroTimer = 90;
+  encounterIntroTimer = 90; // 約1.5秒
+  encounterFlash = 0;
 }
 
 function updateEncounterIntro(){
   encounterIntroTimer--;
+
+  if (encounterIntroTimer <= 10 && encounterFlash === 0) {
+    encounterFlash = 10;
+  }
 
   if (encounterIntroTimer <= 0) {
     startBattle();
@@ -261,6 +283,12 @@ function drawEncounterIntro(){
   ctx.font = "14px monospace";
   ctx.fillText("ぬらりひょんが", 85, 135);
   ctx.fillText("うごめいている……", 75, 158);
+
+  if (encounterFlash > 0) {
+    ctx.fillStyle = "black";
+    ctx.fillRect(0, 0, BASE_W, BASE_H);
+    encounterFlash--;
+  }
 }
 
 // ===== ミニゲーム開始 =====
@@ -293,7 +321,9 @@ function startBattle(){
 }
 
 // ===== canvasタップ =====
-canvas.addEventListener("pointerdown", () => {
+canvas.addEventListener("pointerdown", e => {
+  e.preventDefault();
+
   if (gameMode === "clear") {
     window.location.href = "https://bakanakaba.wixsite.com/afoolhippo/portfolio";
     return;
@@ -312,7 +342,7 @@ canvas.addEventListener("pointerdown", () => {
   if (enemyHP <= 0) {
     winBattle();
   }
-});
+}, { passive: false });
 
 function updateBattle(){
   if (gameMode !== "battle") return;
@@ -400,7 +430,9 @@ function updateBattleMessage(){
 }
 
 // ===== 会話＆宝箱 =====
-talkBtn.onpointerdown = () => {
+talkBtn.onpointerdown = e => {
+  e.preventDefault();
+
   if (gameMode === "clear") {
     window.location.href = "https://bakanakaba.wixsite.com/afoolhippo/portfolio";
     return;
@@ -454,7 +486,6 @@ talkBtn.onpointerdown = () => {
 
       stopAllMusic();
 
-      // ぬらりひょん撃破後はNPC曲を流さない
       if (!nurarihyonDefeated && n.music) {
         n.music.currentTime = 0;
         n.music.play().catch(() => {});
@@ -482,6 +513,7 @@ function updateTreasureOpen(){
     dialogBox.innerHTML =
       "ゲームクリア！<br>" +
       "a fool hippo 全曲視聴サイトへ<br>" +
+      "パスワード：bakanakaba<br>" +
       "制作：a fool hippo<br>" +
       "画面をタップしてサイトへ";
 
@@ -571,7 +603,9 @@ function draw(){
   });
 
   if (currentMap === "cave") {
-    ctx.drawImage(takarabakoImg, treasure.x, treasure.y, SIZE, SIZE);
+    if (frame % 30 < 15) {
+      ctx.drawImage(takarabakoImg, treasure.x, treasure.y, SIZE, SIZE);
+    }
   }
 
   ctx.drawImage(hippo, player.x, player.y, SIZE, SIZE);
@@ -636,10 +670,14 @@ function drawBattle(){
 
   const hpWidth = maxHpWidth * (enemyHP / 20);
 
+  let hpColor = "green";
+  if (enemyHP <= 5) hpColor = "red";
+  else if (enemyHP <= 10) hpColor = "gold";
+
   ctx.strokeStyle = "black";
   ctx.strokeRect(hpX, hpY, maxHpWidth, hpH);
 
-  ctx.fillStyle = "black";
+  ctx.fillStyle = hpColor;
   ctx.fillRect(hpX, hpY, hpWidth, hpH);
 
   ctx.fillStyle = "black";
@@ -693,6 +731,7 @@ function splitText(text, count){
 
 // ===== ループ =====
 function loop(){
+  frame++;
   if (footCooldown > 0) footCooldown--;
 
   if (gameMode === "startFade") {

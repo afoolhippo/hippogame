@@ -1,18 +1,40 @@
+html,
 body {
   margin: 0;
+  padding: 0;
   background: #9bbc0f;
   font-family: monospace;
   text-align: center;
   overflow: hidden;
+  touch-action: manipulation;
+  -webkit-user-select: none;
+  user-select: none;
+  overscroll-behavior: none;
+  -webkit-text-size-adjust: 100%;
 }
 
 .hidden {
   display: none;
 }
 
+.screen {
+  width: 100vw;
+  height: 100dvh;
+  overflow: hidden;
+}
+
+#titleScreen {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
 #titleImage {
   width: min(320px, 90vw);
   image-rendering: pixelated;
+  -webkit-user-drag: none;
+  user-select: none;
 }
 
 /* canvas */
@@ -23,30 +45,39 @@ canvas {
   background: #8bac0f;
   image-rendering: pixelated;
   touch-action: none;
+  -webkit-user-select: none;
+  user-select: none;
 }
 
 /* 会話 */
 #dialogBox {
+  position: fixed;
+  left: 50%;
+  bottom: calc(225px + env(safe-area-inset-bottom));
+  transform: translateX(-50%);
   width: 90%;
   max-width: 320px;
-  margin: 10px auto;
   padding: 10px;
   background: #0f380f;
   color: #9bbc0f;
   border: 2px solid #306230;
   box-sizing: border-box;
+  z-index: 10;
+  line-height: 1.5;
 }
 
 /* 操作 */
 #controls {
   position: fixed;
-  bottom: 10px;
+  bottom: calc(10px + env(safe-area-inset-bottom));
   left: 50%;
   transform: translateX(-50%);
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 5px;
+  z-index: 5;
+  touch-action: manipulation;
 }
 
 .row {
@@ -61,4 +92,45 @@ button {
   background: #0f380f;
   color: #9bbc0f;
   border: 2px solid #306230;
+  touch-action: manipulation;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  font-family: monospace;
+}
+
+button:active {
+  transform: scale(0.96);
+}
+
+@media (max-height: 620px) {
+  button {
+    width: 52px;
+    height: 52px;
+    font-size: 14px;
+  }
+
+  #dialogBox {
+    bottom: calc(195px + env(safe-area-inset-bottom));
+  }
+}
+
+@media (max-height: 540px) {
+  button {
+    width: 46px;
+    height: 46px;
+    font-size: 13px;
+  }
+
+  #controls {
+    gap: 3px;
+  }
+
+  .row {
+    gap: 3px;
+  }
+
+  #dialogBox {
+    bottom: calc(170px + env(safe-area-inset-bottom));
+  }
 }

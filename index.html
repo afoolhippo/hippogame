@@ -2,39 +2,52 @@
 <html lang="ja">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>カバの冒険</title>
+
+  <!-- ★ iPhoneズーム防止 -->
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+
+  <title>a fool hippo GAME</title>
+
   <link rel="stylesheet" href="style.css">
 </head>
 
 <body>
 
-<div id="titleScreen" class="screen">
-  <img id="titleImage" src="assets/title.png">
-  <p>タップしてスタート</p>
-</div>
-
-<div id="gameScreen" class="screen hidden">
-
-  <canvas id="gameCanvas"></canvas>
-
-  <div id="dialogBox" class="hidden"></div>
-
-  <div id="controls">
-    <button data-key="ArrowUp">↑</button>
-
-    <div class="row">
-      <button data-key="ArrowLeft">←</button>
-      <button data-key="ArrowDown">↓</button>
-      <button data-key="ArrowRight">→</button>
-    </div>
-
-    <button id="talkBtn">話す</button>
-    <button id="stopBtn">BGM停止</button>
+  <!-- ===== タイトル画面 ===== -->
+  <div id="titleScreen" class="screen">
+    <img src="assets/title.png" id="titleImage">
   </div>
 
-</div>
+  <!-- ===== ゲーム画面 ===== -->
+  <div id="gameScreen" class="screen hidden">
 
-<script src="game.js"></script>
+    <!-- canvas -->
+    <canvas id="gameCanvas"></canvas>
+
+    <!-- 会話欄 -->
+    <div id="dialogBox" class="hidden"></div>
+
+    <!-- 操作ボタン -->
+    <div id="controls">
+      <div class="row">
+        <button data-key="ArrowUp">↑</button>
+      </div>
+      <div class="row">
+        <button data-key="ArrowLeft">←</button>
+        <button data-key="ArrowDown">↓</button>
+        <button data-key="ArrowRight">→</button>
+      </div>
+
+      <div class="row">
+        <button id="talkBtn">話す</button>
+        <button id="stopBtn">BGM停止</button>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- JS -->
+  <script src="game.js"></script>
+
 </body>
 </html>
