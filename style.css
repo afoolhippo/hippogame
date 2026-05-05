@@ -28,6 +28,7 @@ body {
   overflow: hidden;
 }
 
+/* ===== タイトル ===== */
 #titleScreen {
   display: flex;
   flex-direction: column;
@@ -44,21 +45,19 @@ body {
   user-select: none;
 }
 
-#gameScreen {
-  box-sizing: border-box;
-  padding-top: 6px;
-}
-
+/* ===== ゲームエリア（幅の基準） ===== */
 #gameArea {
-  width: min(336px, 96vw);
+  width: min(320px, 100vw);
   margin: 0 auto;
 }
 
-/* canvas */
+/* ===== canvas ===== */
 canvas {
   display: block;
+  width: 100%;
+  height: auto;
   margin: 0 auto;
-  border: 4px solid #0f380f;
+  border: none; /* ←ズレ防止 */
   background: #8bac0f;
   image-rendering: pixelated;
   touch-action: none;
@@ -67,15 +66,15 @@ canvas {
   box-sizing: border-box;
 }
 
-/* 常設メッセージ帯 */
+/* ===== 常設メッセージ帯 ===== */
 #dialogBox {
-  width: min(320px, 92vw);
+  width: 100%; /* ←canvasと完全一致 */
   min-height: 74px;
-  margin: 6px auto 0;
+  margin: 0;
   padding: 8px 10px;
   background: #0f380f;
   color: #9bbc0f;
-  border: 2px solid #306230;
+  border: none; /* ←ズレ防止 */
   box-sizing: border-box;
   line-height: 1.45;
   font-size: 14px;
@@ -83,7 +82,7 @@ canvas {
   white-space: normal;
 }
 
-/* 操作全体 */
+/* ===== 操作全体 ===== */
 #controls {
   position: fixed;
   left: 50%;
@@ -100,7 +99,7 @@ canvas {
   padding: 0 12px;
 }
 
-/* 十字キー */
+/* ===== 十字キー ===== */
 #dpad {
   position: relative;
   width: 130px;
@@ -122,27 +121,12 @@ canvas {
   -webkit-tap-highlight-color: transparent;
 }
 
-.dpad-btn.up {
-  left: 44px;
-  top: 0;
-}
+.dpad-btn.up { left: 44px; top: 0; }
+.dpad-btn.left { left: 0; top: 44px; }
+.dpad-btn.right { left: 88px; top: 44px; }
+.dpad-btn.down { left: 44px; top: 88px; }
 
-.dpad-btn.left {
-  left: 0;
-  top: 44px;
-}
-
-.dpad-btn.right {
-  left: 88px;
-  top: 44px;
-}
-
-.dpad-btn.down {
-  left: 44px;
-  top: 88px;
-}
-
-/* アクションボタン */
+/* ===== アクションボタン ===== */
 #actionButtons {
   width: 145px;
   height: 112px;
@@ -166,35 +150,23 @@ canvas {
   -webkit-tap-highlight-color: transparent;
 }
 
-#talkBtn {
-  right: 0;
-  top: 8px;
-}
-
-#stopBtn {
-  left: 0;
-  top: 38px;
-}
+#talkBtn { right: 0; top: 8px; }
+#stopBtn { left: 0; top: 38px; }
 
 button:active {
   transform: scale(0.96);
 }
 
-/* 小さい画面対応 */
+/* ===== 小さい画面対応 ===== */
 @media (max-height: 620px) {
-  #titleScreen {
-    padding-top: 40px;
-  }
+  #titleScreen { padding-top: 40px; }
 
   #dialogBox {
     min-height: 64px;
     font-size: 13px;
-    line-height: 1.35;
   }
 
-  #controls {
-    height: 118px;
-  }
+  #controls { height: 118px; }
 
   #dpad {
     width: 118px;
@@ -207,23 +179,10 @@ button:active {
     font-size: 16px;
   }
 
-  .dpad-btn.up {
-    left: 40px;
-  }
-
-  .dpad-btn.left {
-    top: 40px;
-  }
-
-  .dpad-btn.right {
-    left: 80px;
-    top: 40px;
-  }
-
-  .dpad-btn.down {
-    left: 40px;
-    top: 80px;
-  }
+  .dpad-btn.up { left: 40px; }
+  .dpad-btn.left { top: 40px; }
+  .dpad-btn.right { left: 80px; top: 40px; }
+  .dpad-btn.down { left: 40px; top: 80px; }
 
   .action-btn {
     width: 58px;
@@ -233,13 +192,8 @@ button:active {
 }
 
 @media (max-height: 540px) {
-  #gameScreen {
-    padding-top: 2px;
-  }
-
   #dialogBox {
     min-height: 54px;
-    padding: 6px 8px;
     font-size: 12px;
   }
 
@@ -259,27 +213,12 @@ button:active {
     font-size: 14px;
   }
 
-  .dpad-btn.up {
-    left: 35px;
-  }
+  .dpad-btn.up { left: 35px; }
+  .dpad-btn.left { top: 35px; }
+  .dpad-btn.right { left: 70px; top: 35px; }
+  .dpad-btn.down { left: 35px; top: 70px; }
 
-  .dpad-btn.left {
-    top: 35px;
-  }
-
-  .dpad-btn.right {
-    left: 70px;
-    top: 35px;
-  }
-
-  .dpad-btn.down {
-    left: 35px;
-    top: 70px;
-  }
-
-  #actionButtons {
-    width: 125px;
-  }
+  #actionButtons { width: 125px; }
 
   .action-btn {
     width: 50px;
