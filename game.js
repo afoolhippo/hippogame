@@ -602,11 +602,9 @@ function draw(){
     ctx.drawImage(n.img, n.x, n.y, SIZE, SIZE);
   });
 
-  if (currentMap === "cave") {
-    if (frame % 30 < 15) {
-      ctx.drawImage(takarabakoImg, treasure.x, treasure.y, SIZE, SIZE);
-    }
-  }
+if (currentMap === "cave") {
+  ctx.drawImage(takarabakoImg, treasure.x, treasure.y, SIZE, SIZE);
+}
 
   ctx.drawImage(hippo, player.x, player.y, SIZE, SIZE);
 }
