@@ -3,16 +3,33 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>a fool hippo GAME</title>
+  <title>バカなカバの大冒険</title>
   <link rel="stylesheet" href="style.css">
 </head>
 
 <body>
 
+  <!-- タイトル -->
   <div id="titleScreen" class="screen">
+
     <img src="assets/title.png" id="titleImage" alt="title">
+
+    <div id="titleText">
+      バカなカバの<br>
+      ふしぎな冒険。
+    </div>
+
+    <button id="startBtn">
+      タップしてスタート
+    </button>
+
+    <div id="tapHint">
+      ※タイトル画像をタップしてもスタートします
+    </div>
+
   </div>
 
+  <!-- ゲーム -->
   <div id="gameScreen" class="screen hidden">
 
     <div id="gameArea">
@@ -38,6 +55,36 @@
 
   </div>
 
+  <!-- RESULT -->
+  <div id="resultScreen" class="screen hidden">
+
+    <img src="assets/gameclear.png" id="resultImage" alt="clear">
+
+    <div id="resultText">
+      隠しサイトを見つけた！<br><br>
+      合言葉：<br>
+      <span id="password">bakanakaba</span>
+    </div>
+
+    <div id="resultButtons">
+
+      <button id="shareBtn" class="result-btn">
+        Xでシェア
+      </button>
+
+      <button id="retryBtn" class="result-btn">
+        もう1回遊ぶ
+      </button>
+
+      <button id="homeBtn" class="result-btn">
+        カバゲーセンへ
+      </button>
+
+    </div>
+
+  </div>
+
   <script src="game.js"></script>
+
 </body>
 </html>

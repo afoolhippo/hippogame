@@ -7,20 +7,32 @@ document.addEventListener("dblclick", e => {
   e.preventDefault();
 }, { passive: false });
 
-// ===== 基本 =====
+// ===== DOM =====
+const titleScreen = document.getElementById("titleScreen");
+const gameScreen = document.getElementById("gameScreen");
+const resultScreen = document.getElementById("resultScreen");
+
+const titleImage = document.getElementById("titleImage");
+const startBtn = document.getElementById("startBtn");
+
 const canvas = document.getElementById("gameCanvas");
 const ctx = canvas.getContext("2d");
 const dialogBox = document.getElementById("dialogBox");
 const talkBtn = document.getElementById("talkBtn");
 const stopBtn = document.getElementById("stopBtn");
 
+const shareBtn = document.getElementById("shareBtn");
+const retryBtn = document.getElementById("retryBtn");
+const homeBtn = document.getElementById("homeBtn");
+
+// ===== 基本 =====
 const BASE_W = 320;
 const BASE_H = 288;
 const SIZE = 48;
 
 let currentMap = "field";
-let gameMode = "map";
-// map / startFade / encounterIntro / battle / battleMessage / treasureOpen / clear
+let gameMode = "title";
+// title / map / startFade / encounterIntro / battle / battleMessage / treasureOpen / clear
 
 let key = null;
 let mapChangeCooldown = 0;
@@ -50,6 +62,8 @@ let encounterFlash = 0;
 let treasureOpenTimer = 0;
 let footCooldown = 0;
 let messageTimer = 0;
+
+let loopStarted = false;
 
 // ===== 画像 =====
 const load = src => {
@@ -101,37 +115,37 @@ const player = { x: 140, y: 200 };
 // ===== NPC =====
 const npcsField = [
   {
-    x:100,
-    y:80,
-    text:"茄子を食べたら、健康になれるかな？",
-    afterText:"ぬらりひょんを倒したんだね！ 洞窟の宝箱を調べてみよう。",
-    img:npcImgs[0],
-    music:music1
+    x: 100,
+    y: 80,
+    text: "茄子を食べたら、健康になれるかな？",
+    afterText: "ぬらりひょんを倒したんだね！ 洞窟の宝箱を調べてみよう。",
+    img: npcImgs[0],
+    music: music1
   },
   {
-    x:200,
-    y:150,
-    text:"生姜焼きを食べた僕は、しょうがないと呟いた・・・",
-    afterText:"すごい！ そのカギ、きっと洞窟で使えるよ。",
-    img:npcImgs[1],
-    music:music2
+    x: 200,
+    y: 150,
+    text: "生姜焼きを食べた僕は、しょうがないと呟いた・・・",
+    afterText: "すごい！ そのカギ、きっと洞窟で使えるよ。",
+    img: npcImgs[1],
+    music: music2
   },
   {
-    x:50,
-    y:200,
-    text:"歯磨きしようぜ！",
-    afterText:"ぬらりひょん退治おめでとう！ 宝箱へ急げ！",
-    img:npcImgs[2],
-    music:music3
-  },
+    x: 50,
+    y: 200,
+    text: "歯磨きしようぜ！",
+    afterText: "ぬらりひょん退治おめでとう！ 宝箱へ急げ！",
+    img: npcImgs[2],
+    music: music3
+  }
 ];
 
 const caveNPC = {
-  x:140,
-  y:120,
-  text:"合言葉はbakanakabaじゃ・・・",
-  afterText:"合言葉はbakanakabaじゃ・・・忘れるでないぞ。",
-  img:npcImgs[3]
+  x: 140,
+  y: 120,
+  text: "合言葉はbakanakabaじゃ・・・",
+  afterText: "合言葉はbakanakabaじゃ・・・忘れるでないぞ。",
+  img: npcImgs[3]
 };
 
 const treasure = {
@@ -141,7 +155,7 @@ const treasure = {
   h: SIZE
 };
 
-function getNPCs(){
+function getNPCs() {
   return currentMap === "field" ? npcsField : [caveNPC];
 }
 
@@ -174,13 +188,18 @@ const caveExit = {
 };
 
 // ===== リサイズ =====
-function resize(){
+function resize() {
   const controlsH = 145;
   const dialogH = dialogBox ? (dialogBox.offsetHeight || 74) : 74;
   const marginH = 12;
 
-  const usableH = Math.max(240, innerHeight - controlsH - dialogH - marginH);
-  const scale = Math.min(innerWidth / BASE_W, usableH / BASE_H);
+  const viewportH =
+    window.visualViewport
+      ? window.visualViewport.height
+      : window.innerHeight;
+
+  const usableH = Math.max(240, viewportH - controlsH - dialogH - marginH);
+  const scale = Math.min(window.innerWidth / BASE_W, usableH / BASE_H);
 
   const displayW = BASE_W * scale;
   const displayH = BASE_H * scale;
@@ -192,16 +211,22 @@ function resize(){
   canvas.style.height = displayH + "px";
 
   const gameArea = document.getElementById("gameArea");
+
   if (gameArea) {
     gameArea.style.width = displayW + "px";
   }
 }
 
-addEventListener("resize", resize);
+window.addEventListener("resize", resize);
+
+if (window.visualViewport) {
+  window.visualViewport.addEventListener("resize", resize);
+}
+
 resize();
 
 // ===== メッセージ =====
-function showMessage(text, duration = 180, isHtml = false){
+function showMessage(text, duration = 180, isHtml = false) {
   messageTimer = duration;
 
   if (isHtml) {
@@ -213,14 +238,14 @@ function showMessage(text, duration = 180, isHtml = false){
   resize();
 }
 
-function closeDialog(){
+function closeDialog() {
   messageTimer = 0;
   dialogBox.textContent = "";
   talkBtn.textContent = "話す";
   resize();
 }
 
-function updateMessage(){
+function updateMessage() {
   if (gameMode === "clear") return;
   if (gameMode === "treasureOpen") return;
 
@@ -239,12 +264,16 @@ document.addEventListener("keydown", e => {
   key = e.key;
 });
 
-document.addEventListener("keyup", () => key = null);
+document.addEventListener("keyup", () => {
+  key = null;
+});
 
 document.querySelectorAll("[data-key]").forEach(b => {
   b.onpointerdown = e => {
     e.preventDefault();
+
     if (gameMode !== "map") return;
+
     key = b.dataset.key;
   };
 
@@ -253,11 +282,13 @@ document.querySelectorAll("[data-key]").forEach(b => {
     key = null;
   };
 
-  b.onpointercancel = () => key = null;
+  b.onpointercancel = () => {
+    key = null;
+  };
 });
 
 // ===== 音停止 =====
-function stopAllMusic(){
+function stopAllMusic() {
   [music1, music2, music3].forEach(a => {
     a.pause();
     a.currentTime = 0;
@@ -266,15 +297,11 @@ function stopAllMusic(){
 
 if (stopBtn) {
   stopBtn.onclick = () => {
-    if (gameMode === "clear") {
-      location.reload();
-      return;
-    }
     stopAllMusic();
   };
 }
 
-function playFootstep(){
+function playFootstep() {
   if (footCooldown > 0) return;
 
   seFoot.currentTime = 0;
@@ -285,7 +312,7 @@ function playFootstep(){
 }
 
 // ===== 当たり判定 =====
-function isHit(a, b){
+function isHit(a, b) {
   return (
     a.x < b.x + b.w &&
     a.x + SIZE > b.x &&
@@ -295,7 +322,7 @@ function isHit(a, b){
 }
 
 // ===== エンカウント予兆 =====
-function startEncounterIntro(){
+function startEncounterIntro() {
   gameMode = "encounterIntro";
   key = null;
   closeDialog();
@@ -305,7 +332,7 @@ function startEncounterIntro(){
   encounterFlash = 0;
 }
 
-function updateEncounterIntro(){
+function updateEncounterIntro() {
   encounterIntroTimer--;
 
   if (encounterIntroTimer <= 10 && encounterFlash === 0) {
@@ -317,7 +344,7 @@ function updateEncounterIntro(){
   }
 }
 
-function drawEncounterIntro(){
+function drawEncounterIntro() {
   draw();
 
   ctx.fillStyle = "rgba(255,255,255,0.85)";
@@ -339,7 +366,7 @@ function drawEncounterIntro(){
 }
 
 // ===== ミニゲーム開始 =====
-function startBattle(){
+function startBattle() {
   gameMode = "battle";
   key = null;
 
@@ -370,11 +397,6 @@ function startBattle(){
 canvas.addEventListener("pointerdown", e => {
   e.preventDefault();
 
-  if (gameMode === "clear") {
-    window.location.href = "https://bakanakaba.wixsite.com/afoolhippo/portfolio";
-    return;
-  }
-
   if (gameMode !== "battle") return;
   if (isCountingDown) return;
 
@@ -390,7 +412,7 @@ canvas.addEventListener("pointerdown", e => {
   }
 }, { passive: false });
 
-function updateBattle(){
+function updateBattle() {
   if (gameMode !== "battle") return;
 
   if (isCountingDown) {
@@ -399,6 +421,7 @@ function updateBattle(){
     if (countdown <= 0) {
       isCountingDown = false;
     }
+
     return;
   }
 
@@ -415,7 +438,7 @@ function updateBattle(){
   }
 }
 
-function winBattle(){
+function winBattle() {
   hasKey = true;
   nurarihyonDefeated = true;
 
@@ -430,19 +453,20 @@ function winBattle(){
   seGet.cloneNode().play().catch(() => {});
 }
 
-function loseBattle(){
+function loseBattle() {
   gameMode = "map";
   battleMessage = "";
   victoryWaitTimer = 0;
 
   player.x = nurarihyonEnemy.x - SIZE - 20;
   player.y = nurarihyonEnemy.y + SIZE + 30;
+
   clampPlayer();
 
   showMessage("逃げられた……もう一度挑戦しよう！", 180);
 }
 
-function updateBattleMessage(){
+function updateBattleMessage() {
   if (gameMode !== "battleMessage") return;
 
   if (victoryWaitTimer > 0) {
@@ -476,11 +500,6 @@ function updateBattleMessage(){
 talkBtn.onpointerdown = e => {
   e.preventDefault();
 
-  if (gameMode === "clear") {
-    window.location.href = "https://bakanakaba.wixsite.com/afoolhippo/portfolio";
-    return;
-  }
-
   if (gameMode !== "map") return;
 
   if (currentMap === "cave" && isHit(player, treasure)) {
@@ -499,6 +518,7 @@ talkBtn.onpointerdown = e => {
 
     showMessage("カチャ……宝箱が開いた！", 9999);
     talkBtn.textContent = "・・・";
+
     return;
   }
 
@@ -507,7 +527,11 @@ talkBtn.onpointerdown = e => {
     const dy = (player.y + SIZE / 2) - (n.y + SIZE / 2);
 
     if (Math.sqrt(dx * dx + dy * dy) < 40) {
-      const text = (nurarihyonDefeated && n.afterText) ? n.afterText : n.text;
+      const text =
+        (nurarihyonDefeated && n.afterText)
+          ? n.afterText
+          : n.text;
+
       showMessage(text, 220);
 
       stopAllMusic();
@@ -523,33 +547,65 @@ talkBtn.onpointerdown = e => {
 };
 
 // ===== 宝箱開封 =====
-function updateTreasureOpen(){
+function updateTreasureOpen() {
   treasureOpenTimer--;
 
   if (treasureOpenTimer <= 0) {
-    gameMode = "clear";
-
-    showMessage(
-      "ゲームクリア！<br>" +
-      "a fool hippo 全曲視聴サイトへ<br>" +
-      "パスワード：bakanakaba<br>" +
-      "制作：a fool hippo<br>" +
-      "画面をタップしてサイトへ",
-      9999,
-      true
-    );
-
-    talkBtn.textContent = "サイトへ";
-    stopBtn.textContent = "もう一度";
+    showResultScreen();
   }
 }
 
-function drawTreasureOpen(){
+function drawTreasureOpen() {
   draw();
 }
 
+// ===== RESULT =====
+function showResultScreen() {
+  gameMode = "clear";
+  key = null;
+  stopAllMusic();
+
+  gameScreen.classList.add("hidden");
+  resultScreen.classList.remove("hidden");
+}
+
+if (shareBtn) {
+  shareBtn.onclick = () => {
+    const text =
+`ぬらりひょんを倒した！👻🦛🗝️
+
+隠しサイトを発見……
+「バカなカバの大冒険」
+
+無料ブラウザゲーム
+https://afoolhippo.github.io/hippogame/
+
+#バカなカバの大冒険
+#カバゲーセン`;
+
+    const url =
+      "https://twitter.com/intent/tweet?text=" +
+      encodeURIComponent(text);
+
+    window.open(url, "_blank");
+  };
+}
+
+if (retryBtn) {
+  retryBtn.onclick = () => {
+    location.reload();
+  };
+}
+
+if (homeBtn) {
+  homeBtn.onclick = () => {
+    window.location.href =
+      "https://afoolhippo.github.io/home/?skipTitle=1";
+  };
+}
+
 // ===== マップ切り替え =====
-function checkMapChange(){
+function checkMapChange() {
   if (mapChangeCooldown > 0) return;
   if (gameMode !== "map") return;
 
@@ -584,13 +640,13 @@ function checkMapChange(){
 }
 
 // ===== 画面制限 =====
-function clampPlayer(){
+function clampPlayer() {
   player.x = Math.max(0, Math.min(BASE_W - SIZE, player.x));
   player.y = Math.max(0, Math.min(BASE_H - SIZE, player.y));
 }
 
 // ===== ぬらりひょん接触 =====
-function checkNurarihyonEncounter(){
+function checkNurarihyonEncounter() {
   if (gameMode !== "map") return;
   if (currentMap !== "field") return;
   if (nurarihyonDefeated) return;
@@ -601,19 +657,28 @@ function checkNurarihyonEncounter(){
 }
 
 // ===== 通常描画 =====
-function draw(){
+function draw() {
   ctx.clearRect(0, 0, BASE_W, BASE_H);
 
   ctx.drawImage(
     currentMap === "field" ? mapField : mapCave,
-    0, 0, BASE_W, BASE_H
+    0,
+    0,
+    BASE_W,
+    BASE_H
   );
 
   if (currentMap === "field") {
     ctx.drawImage(caveIcon, caveEntrance.x, caveEntrance.y, SIZE, SIZE);
 
     if (!nurarihyonDefeated) {
-      ctx.drawImage(nurarihyonImg, nurarihyonEnemy.x, nurarihyonEnemy.y, SIZE, SIZE);
+      ctx.drawImage(
+        nurarihyonImg,
+        nurarihyonEnemy.x,
+        nurarihyonEnemy.y,
+        SIZE,
+        SIZE
+      );
     }
   }
 
@@ -629,7 +694,7 @@ function draw(){
 }
 
 // ===== 開始フェード =====
-function updateStartFade(){
+function updateStartFade() {
   fadeAlpha -= 0.03;
 
   if (fadeAlpha <= 0) {
@@ -638,7 +703,7 @@ function updateStartFade(){
   }
 }
 
-function drawStartFade(){
+function drawStartFade() {
   draw();
 
   ctx.fillStyle = `rgba(0,0,0,${fadeAlpha})`;
@@ -646,7 +711,7 @@ function drawStartFade(){
 }
 
 // ===== ミニゲーム描画 =====
-function drawBattle(){
+function drawBattle() {
   let offsetX = 0;
   let offsetY = 0;
 
@@ -688,8 +753,12 @@ function drawBattle(){
   const hpWidth = maxHpWidth * (enemyHP / 20);
 
   let hpColor = "green";
-  if (enemyHP <= 5) hpColor = "red";
-  else if (enemyHP <= 10) hpColor = "gold";
+
+  if (enemyHP <= 5) {
+    hpColor = "red";
+  } else if (enemyHP <= 10) {
+    hpColor = "gold";
+  }
 
   ctx.strokeStyle = "black";
   ctx.strokeRect(hpX, hpY, maxHpWidth, hpH);
@@ -704,7 +773,7 @@ function drawBattle(){
   ctx.restore();
 }
 
-function drawBattleMessage(){
+function drawBattleMessage() {
   ctx.fillStyle = "white";
   ctx.fillRect(0, 0, BASE_W, BASE_H);
 
@@ -718,10 +787,12 @@ function drawBattleMessage(){
 
   paragraphs.forEach(p => {
     const lines = splitText(p, 18);
+
     lines.forEach(line => {
       ctx.fillText(line, 35, y);
       y += 22;
     });
+
     y += 8;
   });
 
@@ -731,23 +802,18 @@ function drawBattleMessage(){
   }
 }
 
-function drawClear(){
-  ctx.fillStyle = "black";
-  ctx.fillRect(0, 0, BASE_W, BASE_H);
-
-  ctx.drawImage(gameClearImg, 0, 0, BASE_W, BASE_H);
-}
-
-function splitText(text, count){
+function splitText(text, count) {
   const result = [];
+
   for (let i = 0; i < text.length; i += count) {
     result.push(text.slice(i, i + count));
   }
+
   return result;
 }
 
 // ===== ループ =====
-function loop(){
+function loop() {
   updateMessage();
 
   if (footCooldown > 0) footCooldown--;
@@ -765,14 +831,17 @@ function loop(){
         player.y -= 2;
         moved = true;
       }
+
       if (key === "ArrowDown") {
         player.y += 2;
         moved = true;
       }
+
       if (key === "ArrowLeft") {
         player.x -= 2;
         moved = true;
       }
+
       if (key === "ArrowRight") {
         player.x += 2;
         moved = true;
@@ -816,27 +885,37 @@ function loop(){
     drawTreasureOpen();
   }
 
-  else if (gameMode === "clear") {
-    drawClear();
-  }
-
   requestAnimationFrame(loop);
 }
 
 // ===== スタート =====
-document.getElementById("titleImage").onclick = () => {
+function startGame() {
+  if (gameMode !== "title") return;
+
   [music1, music2, music3].forEach(a => {
     a.play().then(() => a.pause()).catch(() => {});
   });
 
   seStart.cloneNode().play().catch(() => {});
 
-  document.getElementById("titleScreen").classList.add("hidden");
-  document.getElementById("gameScreen").classList.remove("hidden");
+  titleScreen.classList.add("hidden");
+  gameScreen.classList.remove("hidden");
 
   fadeAlpha = 1;
   gameMode = "startFade";
 
   resize();
-  loop();
-};
+
+  if (!loopStarted) {
+    loopStarted = true;
+    loop();
+  }
+}
+
+if (titleImage) {
+  titleImage.onclick = startGame;
+}
+
+if (startBtn) {
+  startBtn.onclick = startGame;
+}
