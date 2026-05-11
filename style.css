@@ -1,9 +1,10 @@
 html,
+html,
 body {
   margin: 0;
   padding: 0;
   background: #9bbc0f;
-  font-family: monospace;
+  font-family: "Dot Font", monospace;
   overflow: hidden;
   touch-action: manipulation;
   -webkit-user-select: none;

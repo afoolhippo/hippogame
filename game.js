@@ -21,6 +21,7 @@ const dialogBox = document.getElementById("dialogBox");
 const talkBtn = document.getElementById("talkBtn");
 const stopBtn = document.getElementById("stopBtn");
 
+const secretBtn = document.getElementById("secretBtn");
 const shareBtn = document.getElementById("shareBtn");
 const retryBtn = document.getElementById("retryBtn");
 const homeBtn = document.getElementById("homeBtn");
@@ -101,13 +102,18 @@ const seNurarihyon = new Audio("assets/nurarihyon.mp3");
 const seFoot  = new Audio("assets/foot.mp3");
 const seClear = new Audio("assets/clear.mp3");
 
-[music1, music2, music3, seStart, seMove, seGet, seTap, seNurarihyon, seFoot, seClear].forEach(a => {
+// BGMはそのまま、ピコピコ系SEは全体的に約50%へ
+[music1, music2, music3].forEach(a => {
   a.volume = 0.6;
 });
 
-seNurarihyon.volume = 0.7;
-seFoot.volume = 0.35;
-seClear.volume = 0.7;
+[seStart, seMove, seGet, seTap, seNurarihyon, seFoot, seClear].forEach(a => {
+  a.volume = 0.3;
+});
+
+seNurarihyon.volume = 0.35;
+seFoot.volume = 0.18;
+seClear.volume = 0.35;
 
 // ===== プレイヤー =====
 const player = { x: 140, y: 200 };
@@ -563,10 +569,18 @@ function drawTreasureOpen() {
 function showResultScreen() {
   gameMode = "clear";
   key = null;
+
   stopAllMusic();
 
   gameScreen.classList.add("hidden");
   resultScreen.classList.remove("hidden");
+}
+
+if (secretBtn) {
+  secretBtn.onclick = () => {
+    window.location.href =
+      "https://bakanakaba.wixsite.com/afoolhippo/portfolio";
+  };
 }
 
 if (shareBtn) {
